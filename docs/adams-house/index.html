@@ -6,13 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f4f3ee" />
     <title>Adam’s House · House Studio</title>
+    <link rel="modulepreload" id="tileSource" href="./assets/tile-data-DhE-vbwm.js" />
     <link rel="preload" href="./model.json" as="fetch" crossorigin />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%231e554a'/%3E%3Cpath d='M12 23L24 12L36 23V35H27V26H21V35H12Z' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-CU1zIt5W.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-LuGoHPcx.css">
+    <script type="module" crossorigin src="./assets/index-D98pwixD.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dsd04jzM.css">
   </head>
   <body>
     <main id="app">
@@ -70,7 +71,7 @@
             <h2 id="panelTitle"></h2>
             <div id="editTabs" class="switch" hidden>
               <button id="moveItem" data-icon="move">Move</button>
-              <button id="paintItem" data-icon="paint">Color</button>
+              <button id="paintItem" data-icon="paint">Finish</button>
             </div>
             <button id="fold" title="Collapse editor" aria-expanded="true" data-icon="down"></button>
             <button data-close aria-label="Close editor" title="Close editor" data-icon="close">
@@ -82,16 +83,25 @@
               <div id="finish"></div>
               <label id="match" hidden><input type="checkbox" checked id="matching" /><span></span></label>
             </div>
-            <div id="swatches" aria-label="Paint palette"></div>
             <div id="paletteOptions">
-              <div id="swatchHelp">Slide to preview · Lift to keep</div>
+              <div class="switch" id="finishMode" role="group" aria-label="Surface options">
+                <button id="colorTab" aria-controls="swatches" aria-pressed="true">Color</button>
+                <button id="materialTab" aria-controls="materials" aria-pressed="false">Material</button>
+              </div>
+              <div id="swatchHelp">Slide to preview</div>
               <div id="used" hidden>
                 <span>Recent</span>
-                <div class="colors" id="recent"></div>
+                <div class="colors" id="recent" role="group" aria-label="Recent colors"></div>
               </div>
               <button id="moreColors" aria-controls="swatches" aria-expanded="false" data-icon="down">
                 <span>All 24</span>
               </button>
+              <button id="clearTint" hidden>Remove tint</button>
+            </div>
+            <div id="swatches" aria-label="Paint palette"></div>
+            <div id="materials" hidden>
+              <div id="textures" role="group" aria-label="Material"></div>
+              <div id="sheens" role="group" aria-label="Sheen"></div>
             </div>
             <div id="paintActions">
               <div id="custom">
@@ -114,7 +124,7 @@
               <button class="soft" id="compare" title="Hold to compare with original" data-icon="eye">
                 <span>Hold</span>
               </button>
-              <button class="soft" id="resetColor" title="Reset color" data-icon="reset">
+              <button class="soft" id="resetColor" title="Restore original finish" data-icon="reset">
                 <span>Reset</span>
               </button>
             </div>
@@ -187,6 +197,7 @@
             ></button>
             <span id="traceProgress" role="progressbar" aria-label="Refining lighting" hidden></span>
           </div>
+          <button id="camera" title="Take a photo" data-icon="camera" aria-haspopup="dialog" aria-controls="photo"></button>
           <button id="plus" title="Zoom in" data-icon="plus"></button>
           <button id="minus" title="Zoom out" data-icon="minus"></button>
           <button id="angle" title="Switch between top and angled views" data-icon="cube"></button>
@@ -206,6 +217,19 @@
         <div id="toast" role="status" hidden></div>
       </div>
     </main>
+    <dialog id="photo" aria-label="Photo">
+      <canvas hidden aria-hidden="true"></canvas>
+      <img hidden alt="Rendered photo of the current view" />
+      <div>
+        <section>
+          <strong role="status"></strong>
+          <progress aria-label="Rendering photo" max="1"></progress>
+          <small hidden></small>
+        </section>
+        <button data-close>Cancel</button>
+        <a id="savePhoto" hidden download data-icon="download">Save image</a>
+      </div>
+    </dialog>
     <dialog id="lightOptions" aria-label="Preview lighting">
       <section id="sunControl" aria-label="Sun position">
         <div id="sunScene">
@@ -326,15 +350,20 @@
         Double-tap open floor to walk there.
       </p>
       <p>
+        <b>Take a photo</b> in Walk saves a clean view without toolbars or selection lines. With High quality
+        on, Studio refines the light and detail before saving. Photos stay on your device.
+      </p>
+      <p>
         <b>Lighting</b> in Walk lets you aim the sun. Drag up or down to change its height above the horizon.
         Swipe sideways to turn the house under the sun. Negative heights put the light below the house.
         On supported devices, High quality uses path tracing when you stop moving. The ring around the
         lighting button shows progress.
       </p>
       <p>
-        <b>Paint</b> a wall or floor with a tap, or choose Color on a piece. Try a swatch or enter a hex
+        <b>Paint</b> a wall or floor with a tap, or choose Finish on a piece. Try a swatch or enter a hex
         color. Slide across the palette to preview colors. Lift to choose one, or slide outside to cancel.
-        Hold the eye beside the color to see the original finish.
+        Choose <b>Material</b> for wood, stone or a different sheen. Tap a selected option again to
+        remove it. Hold the eye to see the original finish, or tap Reset to restore it.
       </p>
       <p>
         <b>Furniture</b> can be selected directly. Drag the move handle to reposition it. Use Add to browse,
