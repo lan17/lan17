@@ -11,8 +11,8 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%231e554a'/%3E%3Cpath d='M12 23L24 12L36 23V35H27V26H21V35H12Z' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-BrM8wSuk.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DT0SoJw2.css">
+    <script type="module" crossorigin src="./assets/index-Cz0ZZF8-.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-LuGoHPcx.css">
   </head>
   <body>
     <main id="app">
@@ -177,13 +177,16 @@
         </div>
         <div id="joystick" hidden><div></div></div>
         <div id="cameraTools" class="surface">
-          <button
-            id="lighting"
-            title="Lighting · Daylight"
-            data-icon="day"
-            aria-haspopup="dialog"
-            aria-controls="lightOptions"
-          ></button>
+          <div id="lightingTool">
+            <button
+              id="lighting"
+              title="Lighting · Daylight"
+              data-icon="day"
+              aria-haspopup="dialog"
+              aria-controls="lightOptions"
+            ></button>
+            <span id="traceProgress" role="progressbar" aria-label="Refining lighting" hidden></span>
+          </div>
           <button id="plus" title="Zoom in" data-icon="plus"></button>
           <button id="minus" title="Zoom out" data-icon="minus"></button>
           <button id="angle" title="Switch between top and angled views" data-icon="cube"></button>
@@ -223,6 +226,21 @@
           <output id="sunBearing" for="sunAzimuth"></output>
         </div>
       </section>
+      <label id="qualitySetting" for="highQuality">
+        <span>
+          <span id="qualityLabel">High quality</span>
+          <small id="qualityHint" aria-live="polite">Unavailable on this device.</small>
+        </span>
+        <input
+          id="highQuality"
+          type="checkbox"
+          role="switch"
+          aria-labelledby="qualityLabel"
+          aria-describedby="qualityHint"
+          autocomplete="off"
+          disabled
+        />
+      </label>
       <div>
         <button data-light="day" data-icon="day" aria-pressed="true">Daylight</button>
         <button data-light="late" data-icon="late" aria-pressed="false">Late sun</button>
@@ -310,6 +328,8 @@
       <p>
         <b>Lighting</b> in Walk lets you aim the sun. Drag up or down to change its height above the horizon.
         Swipe sideways to turn the house under the sun. Negative heights put the light below the house.
+        On supported devices, High quality uses path tracing when you stop moving. The ring around the
+        lighting button shows progress.
       </p>
       <p>
         <b>Paint</b> a wall or floor with a tap, or choose Color on a piece. Try a swatch or enter a hex
