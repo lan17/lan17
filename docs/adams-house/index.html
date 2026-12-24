@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex,nofollow" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f3ee" />
+    <title>Adam’s House · House Studio</title>
+    <link rel="preload" href="./model.json" as="fetch" crossorigin />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%231e554a'/%3E%3Cpath d='M12 23L24 12L36 23V35H27V26H21V35H12Z' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-Q9_vXNdZ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DT0SoJw2.css">
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="view" tabindex="0" aria-label="Interactive house"></canvas>
+      <div id="loading" role="status">
+        <div class="mark" data-icon="house"></div>
+        <h1>Adam’s House</h1>
+        <progress aria-label="Opening the house" max="100" value="0"></progress>
+        <div id="progress">Opening your home…</div>
+        <div id="slow">Still waiting? Check your Wi-Fi connection and <a href="">reload Studio</a>.</div>
+        <button class="primary" hidden id="retry">Try again</button>
+        <button class="soft" hidden id="returnProject">Back</button>
+      </div>
+      <div id="hud" hidden>
+        <div class="surface" id="placeStrip">
+          <button id="chooseProject" title="Projects" aria-haspopup="dialog" data-icon="projects"></button>
+          <button id="location" aria-expanded="false" aria-controls="rooms">
+            <span><small><span id="projectName"></span><span id="floor"></span></small><strong id="room"></strong></span>
+            <span data-icon="down"></span>
+          </button>
+        </div>
+        <div id="actions" class="surface bar">
+          <button id="before" title="Compare with original" data-icon="eye" hidden></button>
+          <button id="undo" title="Undo (⌘ Z)" data-icon="undo"></button>
+          <button id="redo" title="Redo (⇧ ⌘ Z)" data-icon="redo"></button>
+          <i></i>
+          <button id="save" title="Your designs" data-icon="folder">
+            <span>Designs</span><b id="saved"></b>
+          </button>
+          <i></i>
+          <button id="help" title="Controls and shortcuts (?)" data-icon="help"></button>
+        </div>
+        <section id="rooms" class="surface panel" hidden>
+          <header>
+            <h2>Go to room</h2>
+            <button data-close title="Close rooms" data-icon="close"></button>
+          </header>
+          <div class="switch" id="levels">
+            <button data-floor="main">Main floor</button><button data-floor="lower">Lower floor</button>
+          </div>
+          <div id="places"></div>
+          <button id="stairs" class="line" data-icon="stairs">Indoor stairs</button>
+          <button id="rear" class="line" data-icon="stairs">Deck stairs</button>
+        </section>
+        <div id="furnishing" class="surface" hidden>
+          <span id="furnishLabel" role="status"></span>
+          <button id="retryFurniture" hidden>Retry</button>
+        </div>
+        <div id="floorTap" hidden></div>
+        <div id="marker" hidden aria-hidden="true"></div>
+        <button id="grip" title="Drag to move" data-icon="move" hidden></button>
+        <div id="dropHint" role="status" hidden></div>
+        <aside class="surface panel" id="inspector" hidden aria-labelledby="panelTitle">
+          <header>
+            <h2 id="panelTitle"></h2>
+            <div id="editTabs" class="switch" hidden>
+              <button id="moveItem" data-icon="move">Move</button>
+              <button id="paintItem" data-icon="paint">Color</button>
+            </div>
+            <button id="fold" title="Collapse editor" aria-expanded="true" data-icon="down"></button>
+            <button data-close aria-label="Close editor" title="Close editor" data-icon="close">
+              <span>Done</span>
+            </button>
+          </header>
+          <div id="paint" hidden>
+            <div id="surfaceInfo">
+              <div id="finish"></div>
+              <label id="match" hidden><input type="checkbox" checked id="matching" /><span></span></label>
+            </div>
+            <div id="swatches" aria-label="Paint palette"></div>
+            <div id="paletteOptions">
+              <div id="swatchHelp">Slide to preview · Lift to keep</div>
+              <div id="used" hidden>
+                <span>Recent</span>
+                <div class="colors" id="recent"></div>
+              </div>
+              <button id="moreColors" aria-controls="swatches" aria-expanded="false" data-icon="down">
+                <span>All 24</span>
+              </button>
+            </div>
+            <div id="paintActions">
+              <div id="custom">
+                <label title="Choose a custom color"
+                  ><input id="color" type="color" aria-label="Custom color" value="#829486"
+                /></label>
+                <input
+                  id="hex"
+                  aria-label="Hex color"
+                  maxlength="7"
+                  enterkeyhint="done"
+                  autocapitalize="characters"
+                  autocorrect="off"
+                  spellcheck="false"
+                  autocomplete="off"
+                  value="#829486"
+                />
+                <button id="apply" title="Apply custom color" data-icon="check"></button>
+              </div>
+              <button class="soft" id="compare" title="Hold to compare with original" data-icon="eye">
+                <span>Hold</span>
+              </button>
+              <button class="soft" id="resetColor" title="Reset color" data-icon="reset">
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+          <section id="library" hidden>
+            <label id="searchBox" data-icon="search"
+              ><input
+                id="search"
+                type="search"
+                placeholder="Search chairs, rugs, lamps…"
+                enterkeyhint="search"
+                aria-label="Find a piece"
+            /></label>
+            <div class="switch" id="categories">
+              <button data-category="all">All</button><button data-category="furniture">Furniture</button
+              ><button data-category="decor">Decor</button
+              ><button data-category="appliance">Appliances</button>
+            </div>
+            <div id="catalogHint">Tap to add · Drag the + to place</div>
+            <div id="catalog"></div>
+          </section>
+          <section id="item" hidden>
+            <div id="info"></div>
+            <div id="placement">
+              <div id="status" role="status"></div>
+              <button
+                id="magnet"
+                data-icon="magnet"
+                aria-label="Snap to nearby edges"
+                aria-pressed="true"
+                title="Snap to nearby edges"
+              >
+                <span>Snap</span>
+              </button>
+            </div>
+            <button id="parent" data-icon="back" hidden></button>
+            <div class="itemActions">
+              <div class="rotate">
+                <button class="soft" id="left" title="Rotate left 15°" data-icon="left"></button>
+                <output id="degrees" aria-label="Angle"></output>
+                <button class="soft" id="right" title="Rotate right 15°" data-icon="right"></button>
+              </div>
+              <button class="soft" id="duplicate" data-icon="copy">Duplicate</button>
+              <button class="soft danger" id="remove" data-icon="delete" title="Remove piece"></button>
+            </div>
+            <div class="pair">
+              <button id="locate" class="soft" data-icon="focus">Focus in layout</button>
+              <button id="done" class="primary" data-icon="check">Done</button>
+            </div>
+          </section>
+        </aside>
+        <div id="mapBox" class="surface">
+          <button id="mapToggle" title="Toggle map" data-icon="map"></button>
+          <canvas
+            id="map"
+            width="440"
+            height="250"
+            aria-label="Floor plan. Select a room to jump there."
+          ></canvas>
+        </div>
+        <div id="joystick" hidden><div></div></div>
+        <div id="cameraTools" class="surface">
+          <button
+            id="lighting"
+            title="Lighting · Daylight"
+            data-icon="day"
+            aria-haspopup="dialog"
+            aria-controls="lightOptions"
+          ></button>
+          <button id="plus" title="Zoom in" data-icon="plus"></button>
+          <button id="minus" title="Zoom out" data-icon="minus"></button>
+          <button id="angle" title="Switch between top and angled views" data-icon="cube"></button>
+          <button id="home" title="Reset view (R)" data-icon="focus"></button>
+          <button id="full" title="Full screen" data-icon="full"></button>
+        </div>
+        <div id="bottom">
+          <div id="tip"></div>
+          <nav class="surface bar" id="tools" aria-label="Studio tools">
+            <button data-view="walk" data-icon="walk" title="Walk (1)">Walk</button>
+            <button data-view="plan" data-icon="plan" title="Overhead layout (2)">Layout</button>
+            <i></i>
+            <button data-tool="paint" data-icon="paint" title="Paint (3)">Paint</button>
+            <button data-tool="furniture" data-icon="plus" title="Add furniture (4)">Add</button>
+          </nav>
+        </div>
+        <div id="toast" role="status" hidden></div>
+      </div>
+    </main>
+    <dialog id="lightOptions" aria-label="Preview lighting">
+      <section id="sunControl" aria-label="Sun position">
+        <div id="sunScene">
+          <canvas id="sunDiagram" width="792" height="576" aria-hidden="true"></canvas>
+          <button id="resetSun" data-icon="reset" title="Reset sun position"></button>
+          <span id="sunHint">↕ Raise or lower · ↔ Turn house</span>
+          <div id="heightControl">
+            <label for="sunHeight">Height</label>
+            <output id="sunDegrees" for="sunHeight"></output>
+            <div id="heightRail">
+              <input id="sunHeight" type="range" min="-90" max="90" step="1" />
+            </div>
+          </div>
+        </div>
+        <div id="directionControl">
+          <label for="sunAzimuth">Direction <span id="sunSide"></span></label>
+          <input id="sunAzimuth" type="range" min="0" max="359" step="1" />
+          <output id="sunBearing" for="sunAzimuth"></output>
+        </div>
+      </section>
+      <div>
+        <button data-light="day" data-icon="day" aria-pressed="true">Daylight</button>
+        <button data-light="late" data-icon="late" aria-pressed="false">Late sun</button>
+        <button data-light="evening" data-icon="evening" aria-pressed="false">Evening</button>
+        <button data-close>Done</button>
+      </div>
+    </dialog>
+    <dialog id="projects" aria-labelledby="projectsTitle">
+      <header>
+        <button id="projectBack" data-icon="back" title="All projects" hidden></button>
+        <h2 id="projectsTitle">Projects</h2>
+        <button data-close data-icon="close" title="Close projects"></button>
+      </header>
+      <p id="projectIntro"></p>
+      <div id="projectList"></div>
+      <button class="soft" id="moreProjects" hidden>Show more</button>
+      <p id="projectStatus" role="status"></p>
+    </dialog>
+    <dialog id="designs">
+      <div id="reveal" hidden>
+        <canvas id="editedView" aria-hidden="true"></canvas>
+        <input type="range" id="divider" aria-label="Show more of my design" min="0" max="100" value="50" />
+        <div id="seam" aria-hidden="true"><span data-icon="split"></span></div>
+        <div id="sides" aria-hidden="true"><span>Current</span><span>Original</span></div>
+      </div>
+      <section id="compareDesign" hidden aria-label="Compare designs">
+        <span id="swipeHint">Swipe to compare</span>
+        <button id="backToDesigns" data-icon="back" title="Back to designs"></button>
+        <div class="switch">
+          <button id="showCurrent">Current</button>
+          <button id="showSplit" hidden>Split</button>
+          <button id="showCopy"></button>
+        </div>
+        <button class="primary" id="useCopy">Apply</button>
+      </section>
+      <section id="manageDesigns">
+        <header>
+          <h2>Designs</h2>
+          <button data-close data-icon="close" title="Close designs"></button>
+        </header>
+        <p id="saveStatus">This browser saves your current design automatically.</p>
+        <form id="nameForm">
+          <input
+            id="name"
+            autocomplete="off"
+            placeholder="Name this design"
+            maxlength="60"
+            required
+            aria-label="Design name"
+          /><button class="primary">Save copy</button>
+        </form>
+        <div id="designList"></div>
+        <div class="pair">
+          <button class="soft" id="export" data-icon="download">Export JSON</button
+          ><button class="soft" id="import" data-icon="folder">Import JSON</button>
+        </div>
+        <input id="file" hidden type="file" accept=".json,application/json" />
+        <div id="baseline">
+          <button id="restore" class="line" data-icon="reset">Restore original house</button>
+          <button id="previewOriginal" title="Compare with original" data-icon="eye"></button>
+        </div>
+        <small>Tap a name to load it. Choose Compare to preview changes without applying them.</small>
+      </section>
+    </dialog>
+    <dialog id="shortcuts" aria-labelledby="helpTitle">
+      <header>
+        <h2 id="helpTitle">Getting around</h2>
+        <button data-close data-icon="close" title="Close help"></button>
+      </header>
+      <div id="lookSettings">
+        <label for="lookSpeed">Look speed</label>
+        <output for="lookSpeed" id="speedValue">100%</output>
+        <button id="resetSpeed" data-icon="reset" title="Reset look speed"></button>
+        <input type="range" id="lookSpeed" min="50" max="150" step="10" value="100" />
+      </div>
+      <p>
+        <b>Walk</b> with the stick or WASD. Drag to look around. At 100%, swipe half a phone screen
+        for a quarter turn. You can pass through walls and furniture. Tap the room name to explore.
+        Scroll to step, use the arrows to look and hold Shift to walk faster.
+      </p>
+      <p>
+        <b>Layout</b> lets you pan by dragging and zoom with a pinch or scroll. Use the cube to tilt the view.
+        Double-tap open floor to walk there.
+      </p>
+      <p>
+        <b>Lighting</b> in Walk lets you aim the sun. Drag up or down to change its height above the horizon.
+        Swipe sideways to turn the house under the sun. Negative heights put the light below the house.
+      </p>
+      <p>
+        <b>Paint</b> a wall or floor with a tap, or choose Color on a piece. Try a swatch or enter a hex
+        color. Slide across the palette to preview colors. Lift to choose one, or slide outside to cancel.
+        Hold the eye beside the color to see the original finish.
+      </p>
+      <p>
+        <b>Furniture</b> can be selected directly. Drag the move handle to reposition it. Use Add to browse,
+        tap a tile to place it nearby or drag its + into the scene. Accessories move with their support. Use
+        two fingers to twist a selected piece. Snap gently aligns nearby edges. Use arrows to nudge, Q / E to
+        rotate and Delete to remove.
+      </p>
+      <p>
+        <b>Compare</b> with the original using the eye beside Undo. Drag the divider to see the difference.
+        Use the folder to save a design or compare a saved copy.
+      </p>
+      <p>
+        <b>1 – 4</b> switch tools · <b>R</b> resets the camera · <b>Esc</b> closes a tool ·
+        <b>⌘ / Ctrl + Z</b> undoes changes. Add Shift to redo.
+      </p>
+      <small
+        >Dimensions and clearances are estimates. Designs stay in this browser unless you export them.</small
+      >
+    </dialog>
+  </body>
+</html>
