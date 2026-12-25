@@ -12,8 +12,8 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%231e554a'/%3E%3Cpath d='M12 23L24 12L36 23V35H27V26H21V35H12Z' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-DDKxBwof.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C-yCWJD7.css">
+    <script type="module" crossorigin src="./assets/index-CL8SD9n2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C7Gj5_vB.css">
   </head>
   <body>
     <main id="app">
@@ -228,7 +228,9 @@
           <small hidden></small>
         </section>
         <button data-close>Cancel</button>
-        <a id="savePhoto" hidden download data-icon="download">Save image</a>
+        <button id="sharePhoto" hidden data-icon="share" aria-describedby="photoHint">Share</button>
+        <a id="savePhoto" hidden download data-icon="download" aria-describedby="photoHint">Download</a>
+        <p id="photoHint" hidden role="status"></p>
       </div>
     </dialog>
     <dialog id="lightOptions" aria-label="Preview lighting">
