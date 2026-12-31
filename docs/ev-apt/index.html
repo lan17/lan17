@@ -12,8 +12,8 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%231e554a'/%3E%3Cpath d='M12 23L24 12L36 23V35H27V26H21V35H12Z' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-Ob0pM5sb.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C7Gj5_vB.css">
+    <script type="module" crossorigin src="./assets/index-epwWc9XW.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bcoe8-k6.css">
   </head>
   <body>
     <main id="app">
@@ -190,8 +190,8 @@
           <div id="lightingTool">
             <button
               id="lighting"
-              title="Lighting · Daylight"
-              data-icon="day"
+              title="Lighting · Soft daylight"
+              data-icon="soft"
               aria-haspopup="dialog"
               aria-controls="lightOptions"
             ></button>
@@ -209,6 +209,7 @@
           <nav class="surface bar" id="tools" aria-label="Studio tools">
             <button data-view="walk" data-icon="walk" title="Walk (1)">Walk</button>
             <button data-view="plan" data-icon="plan" title="Overhead layout (2)">Layout</button>
+            <button id="playTour" data-icon="play" title="Play tour (5)" aria-controls="flyby" aria-haspopup="dialog">Tour</button>
             <i></i>
             <button data-tool="paint" data-icon="paint" title="Paint (3)">Paint</button>
             <button data-tool="furniture" data-icon="plus" title="Add furniture (4)">Add</button>
@@ -217,6 +218,28 @@
         <div id="toast" role="status" hidden></div>
       </div>
     </main>
+    <dialog id="flyby" aria-label="Guided tour">
+      <div id="tourHeading">
+        <div aria-live="polite" aria-atomic="true">
+          <small id="tourChapter"></small>
+          <strong id="tourRoom"></strong>
+        </div>
+        <button data-close title="Return to previous view" data-icon="close"></button>
+      </div>
+      <div id="tourPlayer">
+        <div id="tourTimeline">
+          <span id="tourElapsed"></span>
+          <input type="range" id="tourSeek" aria-label="Tour position" min="0" step="0.01" value="0" />
+          <span id="tourDuration"></span>
+        </div>
+        <div id="tourActions">
+          <button id="tourPrev" title="Previous room" data-icon="previous"></button>
+          <button id="tourToggle" aria-label="Pause tour" autofocus></button>
+          <button id="tourNext" title="Next room" data-icon="next"></button>
+          <button id="tourWalk" data-icon="walk">Walk here</button>
+        </div>
+      </div>
+    </dialog>
     <dialog id="photo" aria-label="Photo">
       <canvas hidden aria-hidden="true"></canvas>
       <img hidden alt="Rendered photo of the current view" />
@@ -224,7 +247,7 @@
         <p id="photoIssue" role="status" hidden></p>
         <section>
           <strong role="status"></strong>
-          <progress aria-label="Rendering photo" max="1"></progress>
+          <progress aria-label="Capturing view" max="1"></progress>
           <small hidden></small>
         </section>
         <button data-close>Cancel</button>
@@ -234,7 +257,11 @@
       </div>
     </dialog>
     <dialog id="lightOptions" aria-label="Preview lighting">
-      <section id="sunControl" aria-label="Sun position">
+      <p id="softHint">
+        <b>Soft daylight</b>
+        Even light and gentle shadows. Choose Daylight to aim the sun.
+      </p>
+      <section id="sunControl" aria-label="Sun position" hidden>
         <div id="sunScene">
           <canvas id="sunDiagram" width="792" height="576" aria-hidden="true"></canvas>
           <button id="resetSun" data-icon="reset" title="Reset sun position"></button>
@@ -269,7 +296,8 @@
         />
       </label>
       <div>
-        <button data-light="day" data-icon="day" aria-pressed="true">Daylight</button>
+        <button data-light="soft" data-icon="soft" aria-label="Soft daylight" aria-pressed="true">Soft</button>
+        <button data-light="day" data-icon="day" aria-pressed="false">Daylight</button>
         <button data-light="late" data-icon="late" aria-pressed="false">Late sun</button>
         <button data-light="evening" data-icon="evening" aria-pressed="false">Evening</button>
         <button data-close>Done</button>
@@ -353,11 +381,17 @@
         Double-tap open floor to walk there.
       </p>
       <p>
-        <b>Take a photo</b> in Walk saves a clean view without toolbars or selection lines. With High quality
-        on, Studio refines the light and detail before saving. Photos stay on your device.
+        <b>Tour</b> (5) plays your current design. Tap the view or press Space to pause.
+        Drag the timeline or skip rooms with the arrows. Choose <b>Walk here</b> to take over
+        or close the tour to return to your starting view.
       </p>
       <p>
-        <b>Lighting</b> in Walk lets you aim the sun. Drag up or down to change its height above the horizon.
+        <b>Take a photo</b> saves the current view without toolbars or selection lines. For refined lighting,
+        stand still and let High quality finish before tapping the camera. Photos stay on your device.
+      </p>
+      <p>
+        <b>Lighting</b> starts in Soft daylight. Choose Daylight, Late sun or Evening to aim the sun.
+        Drag up or down to change its height above the horizon.
         Swipe sideways to turn the house under the sun. Negative heights put the light below the house.
         On supported devices, High quality uses path tracing when you stop moving. The ring around the
         lighting button shows progress.
