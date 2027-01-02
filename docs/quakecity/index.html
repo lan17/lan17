@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QuakeCity · San Francisco</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.296f7a97e8094033d928900a0ac8a1fe237978289c592373bf1c6552ad8ec321.css">
+<link rel="stylesheet" href="style.b13c8f3f762ca388eaa335bd77e8eb29a0635ea6bbb24b8eaa1fc63786092aed.css">
 </head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="QuakeCity game"></canvas>
 <div id="controls" hidden>
   <span>Click to look</span><span><b>W A S D</b> Move</span>
   <span id="movement"></span>
+  <span id="weapon-key" hidden>Hold <b>Q</b> for weapons</span>
   <button class="map-link"><b>M</b> Map</button><button id="play-options" aria-haspopup="dialog" aria-keyshortcuts="O"><b>O</b> Options</button><button id="pause"><b>Esc</b> Menu</button>
 </div>
 <div id="touch" hidden>
@@ -93,7 +94,7 @@
     <button id="tour-prev" aria-label="Previous landmark" aria-keyshortcuts="ArrowLeft" title="Previous landmark (←)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2.5v14H4zm16 0L8 12l12 7z"/></svg>
     </button>
-    <button id="tour-pause" aria-label="Pause tour" aria-pressed="false" aria-keyshortcuts="Space" title="Pause or play (Space)">
+    <button id="tour-pause" aria-label="Pause tour" aria-pressed="false" aria-keyshortcuts="Space" title="Pause or resume tour (Space)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
     </button>
@@ -124,11 +125,22 @@
     <label><input type="checkbox" id="tour-shuffle"> Shuffle chapters</label>
     <label><input type="checkbox" id="tour-loop" checked> Loop</label>
     <label><input type="checkbox" id="tour-titles" checked> Location titles</label>
+    <label hidden><input type="checkbox" id="tour-metrics" aria-keyshortcuts="V"> Show metrics</label>
+    <button id="tour-game-options" aria-haspopup="dialog" aria-keyshortcuts="O">Game options</button>
   </div>
-  <button id="tour-exit" aria-keyshortcuts="Escape P" title="Switch modes (Esc)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    Menu
+  <button id="tour-exit" aria-keyshortcuts="Escape P" title="Choose Explore, Combat or Tour (Esc)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>
+    Play
   </button>
+  <div id="tour-keys" role="group" aria-label="Tour keyboard shortcuts">
+    <span><kbd>←</kbd><kbd>→</kbd> Stops</span>
+    <span><kbd>Space</kbd> <span class="pause-label">Pause</span><span class="resume-label">Resume</span></span>
+    <span class="flight-keys"><kbd>S</kbd><kbd>W</kbd> Speed</span>
+    <span><kbd>M</kbd> Map</span>
+    <span><kbd>O</kbd> Options</span>
+    <span class="metrics-key"><kbd>V</kbd> Metrics</span>
+    <span><kbd>Esc</kbd> Play menu</span>
+  </div>
   <progress id="tour-progress" max="1" value="0" aria-label="Current landmark progress"></progress>
 </section>
 <section id="loader" aria-labelledby="title">
@@ -181,7 +193,31 @@
   </main>
   <footer><span id="hint">WASD Move &nbsp; / &nbsp; Mouse Look &nbsp; / &nbsp; M Map &nbsp; / &nbsp; Esc Menu</span><span>FTEQW &nbsp;/&nbsp; WebGL 2</span></footer>
 </section>
+<aside id="metrics" aria-label="Streaming metrics" hidden>
+  <div class="metrics-heading">
+    <span>Streaming</span><span id="metrics-fps"></span>
+  </div>
+  <div><span id="metrics-draw-label">Draw distance</span><span id="metrics-draw">—</span></div>
+  <div>Terrain LOD <span id="metrics-terrain-range">—</span></div>
+  <div>Object LOD <span id="metrics-object-range">—</span></div>
+  <div class="metrics-usage">GPU est. <strong id="metrics-gpu-value">—</strong></div>
+  <meter id="metrics-gpu" aria-label="Estimated GPU streaming usage" value="0"></meter>
+  <div>GPU headroom <span id="metrics-headroom">—</span></div>
+  <div>Terrain <span id="metrics-terrain">—</span></div>
+  <div>Skyline total <span id="metrics-skyline">—</span></div>
+  <div>↳ Offscreen cache <span id="metrics-retained">—</span></div>
+  <div class="metrics-usage"><span id="metrics-cache-label">File cache</span><strong id="metrics-cache-value">—</strong></div>
+  <meter id="metrics-cache" aria-label="Stored scenery" value="0"></meter>
+  <div>Cache hits <span id="metrics-hits">—</span></div>
+  <div class="metrics-pending">Pending <span id="metrics-pending">—</span></div>
+</aside>
 <div id="fps" hidden><strong></strong> FPS</div>
+<aside id="location-hud" aria-label="Location" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
+  </svg>
+  <div><small><span></span><span class="range"></span></small><strong></strong></div>
+</aside>
 <aside id="notice" hidden role="alert"></aside>
 <dialog id="packs" aria-labelledby="packs-title">
   <div class="pack-heading">
@@ -283,6 +319,24 @@
           </label>
           <div id="baked-hint">Citywide shade, indoor lightmaps and shafts of light.</div>
         </div>
+        <label id="stream-budget-row" hidden>
+          <span>GPU streaming budget<small>Terrain and skyline</small></span>
+          <select id="stream-budget">
+            <option value="512">512 MiB</option>
+            <option value="768">768 MiB</option>
+            <option value="1024">1 GiB</option>
+            <option value="1536">1.5 GiB</option>
+            <option value="2048">2 GiB</option>
+            <option value="4096">4 GiB</option>
+            <option value="8192">8 GiB</option>
+            <option value="10240">10 GiB</option>
+            <option value="16384">16 GiB</option>
+          </select>
+        </label>
+        <label id="metrics-row" hidden>
+          <span>Show metrics <kbd>V</kbd></span>
+          <input type="checkbox" role="switch" id="show-metrics" aria-keyshortcuts="V">
+        </label>
       </div>
       <fieldset id="lod" aria-describedby="lod-hint" hidden>
         <legend>Terrain distance <span>LOD</span></legend>
@@ -396,17 +450,18 @@
     </div>
   </div>
 </dialog>
-<script src="city.a20e70c47cb62f5182aeaf421b9bb2259cb4890d0a1f8931c821f00b0a8473d5.js"></script>
-<script src="manifest.9fadfefcc7fd8e9105d5496b9c844bcb7b63ab13dad0c59e1be81760c7c7e369.js"></script>
+<script src="city.912a6928012364232844af1706298fc14b147c38109822434dbb68fd341c962c.js"></script>
+<script src="manifest.4177502fae41a20fe5cf70956c73b4f4f0455018166858da40e6931af87f93e3.js"></script>
 <script src="local-paks.b46345b42121e11b37c5832298bc70baafa58483e0eadab57d421e9d2eea09a4.js"></script>
 <script src="decoder.13a827f7b2b3fd3f5c6c94b6225b0fe5641891d0a69b6d23cd66a3cd9d9937e1/transfer.js"></script>
 <script src="preview.925089b75341523982f6f14fd065e719d9de8fbf6d0e51526b8aba2f6153fe06.js"></script>
 <script src="terrain.c8c7363680b09d87c5e206bfbb54ee69943721ec5673d8cd5f397cd5ff3de2f7.js"></script>
 <script src="cache.177884a6822cc867ff517e195ae63faeaa56f6a4519002a654598eb2391e8ab2.js"></script>
 <script src="tour-shots.92b7b0e2b0eb34680de85f7ee56bf6c171e4c03ede2a181a5a0866b0961bedfd.js"></script>
-<script src="tour.d2cee9c44062c58dd3835864893fb880051b4f71838fefeb5f13abee4b7efe11.js"></script>
-<script src="map.6fabb5394fe13000f89e9e5b105e188e6d2062d49e3a864edad0665003ad5440.js"></script>
-<script src="assets.a5adfe90427ec820c917571c7080074824e37cac16041ec55b2eb493701f9505.js"></script>
-<script src="play.9bffab1b475c4b22fcb72144248b63699ca75602cf9d79b91da97a7e5829d1b7.js"></script>
+<script src="tour.e52889a69c001fbb4079094d38b520302afd0edb7c29b7ae1fbb2c94574bc9b2.js"></script>
+<script src="neighborhoods.fd4e324bd07921c395f935502b5750b572e54bbcc5d65ef9a130c4818b1f814f.js"></script>
+<script src="map.f73548ca9b8ef4f6221abddeedb9960459939b11e185c4d2a088936b566aa2b2.js"></script>
+<script src="assets.d334062f0375c655a63f2d069b18f654dc866f9c5e23b12aad532283aae1db9e.js"></script>
+<script src="play.af510aadde70cb27d037daed7c66a6d891ae4018dab0a7373ef258e68969d5c8.js"></script>
 </body>
 </html>
