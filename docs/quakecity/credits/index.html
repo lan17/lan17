@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Credits and source · QuakeCity</title>
+<style>
+:root{color-scheme:dark;--gold:#ffb567;--light:#f9f6eb;--soft:#bccfc9;--rule:#aac6bf36}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1919;color:var(--soft);font:16px/1.55 system-ui,sans-serif}
+main{margin:auto;max-width:780px;padding:clamp(24px,6vw,60px) clamp(20px,5vw,48px)}
+a{color:var(--gold);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--light);outline-offset:4px}
+h1,h2,strong{color:var(--light)}
+h1{font-size:clamp(32px,6vw,48px);letter-spacing:-.045em;line-height:1.1;margin:20px 0}
+h2{font-size:22px;letter-spacing:-.025em;line-height:1.2;margin:0}
+section,footer{border-top:1px solid var(--rule);margin-top:28px;padding-top:24px}
+p{margin:12px 0}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+nav a{display:inline-flex;align-items:center;background:var(--gold);color:#142220;border-radius:8px;text-decoration:none;font-weight:700;padding:11px 17px}
+nav a:hover{background:#ffd398}
+header a{font-weight:700;text-decoration:none}
+footer{font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../">← QuakeCity</a><h1>Credits and source</h1>
+<p>San Francisco · Browser edition</p></header>
+<section>
+<h2>Game engine and combat</h2>
+<p>QuakeCity runs on a modified <a href="https://github.com/fte-team/fteqw">FTEQW</a> engine.
+The browser build adds streamed scenery, terrain collision, lighting, travel and tour controls.
+The game logic extends <a href="https://github.com/shpuld/id1-quakec-cleaned">QuakeC</a> with new weapons, movement and encounters.</p>
+<nav aria-label="Source downloads">
+<a href="quakecity-engine.zip" download>Engine source · ZIP</a>
+<a href="quakecity-quakec.zip" download>QuakeC source · ZIP</a>
+</nav>
+<p>Both downloads include build instructions and modifications. The modified engine is distributed under the <a href="gpl-2.txt">GNU General Public License, version 2</a>. The QuakeC program uses version 2 or later. Both come without warranty. Individual files retain their license notices.</p>
+<p>FTEQW © 2004–2025 the FTE team and contributors. Quake engine source © 1999 id Software.
+<a href="fte-credits.txt">FTE contributors</a>.</p>
+</section>
+<section>
+<h2>Game artwork and sound</h2>
+<p>The default models, sprites, graphics and sound effects use <a href="https://github.com/lavenderdotpet/LibreQuake/releases/tag/v0.10-beta">LibreQuake v0.10-beta Lite</a>. See the <a href="librequake.txt">LibreQuake, Freedoom and Blasphemer notices</a>.</p>
+<p>The original Quake game files are not included. If you select your own files, the browser reads them on your device.</p>
+</section>
+<section>
+<h2>San Francisco map</h2>
+<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Streets, paths, parks, water and other features were projected, clipped and simplified to build the city. OpenStreetMap data is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a>. The park also uses the <a href="https://download.bbbike.org/osm/bbbike/SanFrancisco/">BBBike San Francisco extract</a>.</p>
+<p>Terrain adapts <a href="https://huggingface.co/datasets/clannos/san-francisco-clean-base">San Francisco, USGS 3DEP survey edition</a> © 2026 Clannos under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The terrain was rotated, resampled, cropped, blended and converted to game geometry. See the <a href="clannos.txt">complete Clannos and USGS notices</a>.</p>
+<p>Elevation and vegetation draw on the USGS 3D Elevation Program, work unit 300449, including the 2023 San Francisco <a href="https://www.fisheries.noaa.gov/inport/item/73506/full-list">bare-earth elevation model</a> and <a href="https://www.fisheries.noaa.gov/inport/item/73386/full-list">classified lidar</a>. Marin terrain also uses <a href="https://github.com/tilezen/joerd/blob/master/docs/data-sources.md">Mapzen Terrain Tiles</a>.</p>
+<p>City layers adapt <a href="https://data.sfgov.org/">DataSF</a> datasets, including <a href="https://data.sf.gov/d/ynuv-fyni">building footprints</a>, <a href="https://data.sf.gov/d/3psu-pn9h">streets</a>, <a href="https://data.sfgov.org/d/f2zs-jevy">districts</a>, <a href="https://data.sfgov.org/d/emxt-b6yg">curbs and islands</a>, <a href="https://data.sfgov.org/d/4g86-grxu">sidewalks</a>, <a href="https://data.sfgov.org/d/ch9w-7kih">curb ramps</a>, <a href="https://data.sfgov.org/d/atn5-adnf">Digital Curb</a> and <a href="https://data.sf.gov/d/ni2e-vpbg">urban tree canopy</a>. See the <a href="https://opendatacommons.org/licenses/pddl/1-0/">Open Data Commons Public Domain Dedication and License</a>.</p>
+<p>Trail names adapt <a href="https://mtdavidson.org/wp-content/uploads/MtDavidson.v2.pdf">Mount Davidson Trails</a> by Nancy Milholland (2015), reprojected and simplified under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<p>Buildings, routes, lighting and terrain are approximations created for the game.</p>
+</section>
+<section>
+<h2>Browser components</h2>
+<p><a href="emscripten.txt">Emscripten</a> · <a href="musl.txt">musl libc</a> · <a href="zlib.txt">zlib</a> · <a href="brotli.txt">brotli-dec-wasm 2.3.2</a></p>
+</section>
+<footer>QuakeCity is an independent project.</footer>
+</main>
+</body>
+</html>
