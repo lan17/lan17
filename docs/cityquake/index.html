@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>City Quake · San Francisco</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.bc3d07ed6bfae353fe9c771057176a3e8dc537248e7a3dd265ddd21ed1fd37f0.css">
+<link rel="stylesheet" href="style.b280f68831b31b03a25e88dcec53f988246cf5ae9b6aace668362eacd279610b.css">
 </head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="City Quake game"></canvas>
@@ -77,10 +77,18 @@
   </div>
 </div>
 <section id="tour-controls" aria-label="Landmark tour" hidden>
-  <div class="tour-caption">
-    <div><span id="tour-index"></span><span id="tour-area"></span></div>
-    <strong id="tour-name" aria-live="polite"></strong>
+  <div id="tour-chapter-card" aria-hidden="true">
+    <span id="tour-chapter-id"></span>
+    <strong id="tour-chapter-title"></strong>
+    <span id="tour-chapter-route"></span>
   </div>
+  <button id="tour-picker" class="tour-caption" popovertarget="tour-chapters"
+          aria-label="Choose a tour chapter" title="Choose a chapter">
+    <span><span id="tour-index"></span><span id="tour-area"></span></span>
+    <strong id="tour-name" aria-live="polite"></strong>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+  </button>
+  <nav id="tour-chapters" aria-label="Tour chapters" popover></nav>
   <div class="tour-playback">
     <button id="tour-prev" aria-label="Previous landmark" aria-keyshortcuts="ArrowLeft" title="Previous landmark (←)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2.5v14H4zm16 0L8 12l12 7z"/></svg>
@@ -94,9 +102,9 @@
     </button>
   </div>
   <select id="tour-duration" aria-label="Time per landmark" title="Time per landmark">
-    <option value="10">10s</option>
+    <option value="10" selected>10s</option>
     <option value="15">15s</option>
-    <option value="20" selected>20s</option>
+    <option value="20">20s</option>
     <option value="30">30s</option>
     <option value="45">45s</option>
     <option value="60">60s</option>
@@ -113,12 +121,13 @@
     </svg>
   </button>
   <div id="tour-settings" popover>
-    <label><input type="checkbox" id="tour-shuffle"> Shuffle</label>
+    <label><input type="checkbox" id="tour-shuffle"> Shuffle chapters</label>
     <label><input type="checkbox" id="tour-loop" checked> Loop</label>
     <label><input type="checkbox" id="tour-titles" checked> Location titles</label>
   </div>
-  <button id="tour-exit" aria-label="Exit tour to menu" aria-keyshortcuts="Escape" title="Back to menu (Esc)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <button id="tour-exit" aria-keyshortcuts="Escape P" title="Switch modes (Esc)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Menu
   </button>
   <progress id="tour-progress" max="1" value="0" aria-label="Current landmark progress"></progress>
 </section>
@@ -151,7 +160,7 @@
       </button>
       <button value="tour" hidden>
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="3"/><path d="m13 11 8 5-8 5z"/></svg>
-        <span>Tour<small>Watch San Francisco’s highlights.</small></span>
+        <span>Tour<small>See San Francisco by neighborhood.</small></span>
       </button>
       <div id="distance" role="group" aria-label="Draw distance">
         <span>Draw distance</span>
@@ -387,17 +396,17 @@
     </div>
   </div>
 </dialog>
-<script src="city.0f043afa1224c7362c0867f13af864489d88241a8a7da7fb5eea65425493212e.js"></script>
-<script src="manifest.ea495fa5e8e0e39a5a17e0aa4fe71251ce646c6ab5403a3bca6c79dd6da7dd1f.js"></script>
+<script src="city.0e6197e2251dd9f7873c37440c072ef04cfe82d3451175f81dddbf222dda6aae.js"></script>
+<script src="manifest.8988ee16bb7c1c545748ac6174c510017b0e3dc6ce9e85a658a155368504e6b9.js"></script>
 <script src="local-paks.b46345b42121e11b37c5832298bc70baafa58483e0eadab57d421e9d2eea09a4.js"></script>
 <script src="decoder.13a827f7b2b3fd3f5c6c94b6225b0fe5641891d0a69b6d23cd66a3cd9d9937e1/transfer.js"></script>
 <script src="preview.216431c2a1a97b2fc1e1cda038137d9b7f89e7263605b2c7f3f2b91801f97f51.js"></script>
 <script src="terrain.c8c7363680b09d87c5e206bfbb54ee69943721ec5673d8cd5f397cd5ff3de2f7.js"></script>
 <script src="cache.177884a6822cc867ff517e195ae63faeaa56f6a4519002a654598eb2391e8ab2.js"></script>
-<script src="tour-shots.130cd558447f651c419d848d8bb611fd44894b7378872944de8161e942722414.js"></script>
-<script src="tour.78d5c7cbd4759a0f2abd126b36d883eae5022184806ae162cbf316aec91bd7a6.js"></script>
-<script src="map.e6bd241203e6471871ec32294c023f78b7f7e772d30752cea8f2d966e2b28da1.js"></script>
+<script src="tour-shots.92b7b0e2b0eb34680de85f7ee56bf6c171e4c03ede2a181a5a0866b0961bedfd.js"></script>
+<script src="tour.cb9adc96aaf031f58159b1a710874631ff55e7b844332946194a94ccd1653277.js"></script>
+<script src="map.6fabb5394fe13000f89e9e5b105e188e6d2062d49e3a864edad0665003ad5440.js"></script>
 <script src="assets.a5adfe90427ec820c917571c7080074824e37cac16041ec55b2eb493701f9505.js"></script>
-<script src="play.d3625e251adb21e9cc5154dced3ffca6bdb374bc7da28786c72f3bb95037ed3d.js"></script>
+<script src="play.0b351ad0df1be3b492eb0bed0eecf789fc9899951f1affcc0951db7fc18811e0.js"></script>
 </body>
 </html>
